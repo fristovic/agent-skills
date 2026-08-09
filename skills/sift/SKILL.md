@@ -1,8 +1,13 @@
 ---
 name: sift
 description: Use when explaining an unfamiliar codebase or onboarding new engineers. Walk me through this codebase, explain this project, understand a new repo fast. Top-down sift, largest chunks first, human-checked, interactive HTML map.
+version: 1.0.0
+author: Filip Ristovic
+license: MIT
 metadata:
   category: software-development
+  hermes:
+    tags: [onboarding, codebase, comprehension, sift, html-map]
 ---
 
 # Sift
