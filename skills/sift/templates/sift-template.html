@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><!-- PROJECT NAME --> — Sift Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020617;
+    --panel: #0f172a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    /* semantic kinds: fill / stroke */
+    --frontend-fill: rgba(8,51,68,0.4);   --frontend-stroke: #22d3ee;
+    --backend-fill: rgba(6,78,59,0.4);    --backend-stroke: #34d399;
+    --database-fill: rgba(76,29,149,0.4); --database-stroke: #a78bfa;
+    --cloud-fill: rgba(120,53,15,0.3);    --cloud-stroke: #fbbf24;
+    --security-fill: rgba(136,19,55,0.4); --security-stroke: #fb7185;
+    --bus-fill: rgba(251,146,60,0.3);     --bus-stroke: #fb923c;
+    --external-fill: rgba(30,41,59,0.5);  --external-stroke: #94a3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(30,41,59,0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,41,59,0.35) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--text);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 32px 40px 64px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: #34d399; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .subtitle { color: var(--muted); margin-top: 6px; font-size: 13px; }
+  .toolbar { margin: 0 0 20px; display: flex; gap: 10px; }
+  .toolbar button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 12px; font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  .toolbar button:hover { border-color: var(--muted); }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 16px;
+    border: 1px solid var(--line); border-radius: 8px; margin-bottom: 28px;
+    background: rgba(15,23,42,0.6);
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); }
+  .legend-item .dot { width: 9px; height: 9px; border-radius: 2px; }
+  .chunk { border: 1.5px solid var(--stroke, var(--line)); border-radius: 8px; margin: 0 0 14px; background: var(--panel); overflow: hidden; }
+  .chunk > summary { position: relative; list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 16px; user-select: none; }
+  .chunk > summary::-webkit-details-marker { display: none; }
+  .chunk > summary:hover { background: rgba(255,255,255,0.03); }
+  /* double-rect tint: opaque panel under translucent kind fill */
+  .chunk > summary::before { content: ""; position: absolute; inset: 0; background: var(--fill, transparent); pointer-events: none; }
+  .chunk > summary > * { position: relative; }
+  .chunk[data-kind="frontend"] { --fill: var(--frontend-fill); --stroke: var(--frontend-stroke); }
+  .chunk[data-kind="backend"]  { --fill: var(--backend-fill);  --stroke: var(--backend-stroke); }
+  .chunk[data-kind="database"] { --fill: var(--database-fill); --stroke: var(--database-stroke); }
+  .chunk[data-kind="cloud"]    { --fill: var(--cloud-fill);    --stroke: var(--cloud-stroke); }
+  .chunk[data-kind="security"] { --fill: var(--security-fill); --stroke: var(--security-stroke); }
+  .chunk[data-kind="bus"]      { --fill: var(--bus-fill);      --stroke: var(--bus-stroke); }
+  .chunk[data-kind="external"] { --fill: var(--external-fill); --stroke: var(--external-stroke); }
+  .arrow { display: inline-block; transition: transform 0.15s ease; color: var(--muted); font-size: 12px; }
+  .chunk[open] > summary .arrow { transform: rotate(90deg); }
+  .kind-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--stroke, var(--muted)); flex-shrink: 0; }
+  .name { font-weight: 700; font-size: 13px; }
+  .tags { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .body { padding: 14px 16px 16px; border-top: 1px solid rgba(30,41,59,0.7); }
+  .body p { margin-bottom: 8px; }
+  .body .what { color: var(--text); }
+  .body .why { color: var(--muted); }
+  .files { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  .files li { margin-bottom: 3px; }
+  .files code { color: #7dd3fc; }
+  .children { margin-top: 14px; }
+  .children .chunk { margin-bottom: 10px; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="pulse"></span><!-- PROJECT NAME --></h1>
+  <p class="subtitle"><!-- PURPOSE SENTENCE (confirmed by the human at level 0) --></p>
+</header>
+
+<div class="toolbar">
+  <button onclick="document.querySelectorAll('details.chunk').forEach(d => d.open = true)">Expand all</button>
+  <button onclick="document.querySelectorAll('details.chunk').forEach(d => d.open = false)">Collapse all</button>
+</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="dot" style="background:#22d3ee"></span>Frontend</span>
+  <span class="legend-item"><span class="dot" style="background:#34d399"></span>Backend</span>
+  <span class="legend-item"><span class="dot" style="background:#a78bfa"></span>Database</span>
+  <span class="legend-item"><span class="dot" style="background:#fbbf24"></span>Cloud</span>
+  <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Security</span>
+  <span class="legend-item"><span class="dot" style="background:#fb923c"></span>Message bus</span>
+  <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>External</span>
+</div>
+
+<main>
+  <!-- LEVEL 1 CHUNKS: one details.chunk per rock. Copy this block per chunk, set data-kind, fill name/tags/what/why/files. -->
+  <details class="chunk" data-kind="backend" open>
+    <summary>
+      <span class="arrow">▸</span>
+      <span class="kind-dot"></span>
+      <span class="name">CHUNK NAME</span>
+      <span class="tags">TECH · TAGS</span>
+    </summary>
+    <div class="body">
+      <p class="what"><strong>What:</strong> ONE SENTENCE</p>
+      <p class="why"><strong>Why:</strong> ITS JOB IN THE SYSTEM</p>
+      <ul class="files">
+        <li><code>path/to/entry-file</code> — what it is</li>
+        <!-- key entry files with real paths -->
+      </ul>
+      <div class="children">
+        <!-- NEXT LEVEL: nested details.chunk blocks go here after the human picks this chunk -->
+      </div>
+    </div>
+  </details>
+</main>
+
+<footer>Generated with Sift · expand any chunk to go deeper · depth reflects the sifting session</footer>
+
+</body>
+</html>
